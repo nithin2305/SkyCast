@@ -1,0 +1,108 @@
+<main class="weather-shell" [class]="activeTheme">
+  <section class="glass-card">
+    <header>
+      <h1>SkyCast</h1>
+      <p>Beautiful weather intelligence powered by Weatherstack APIs.</p>
+      <span class="theme-pill">{{ themeLabel() }}</span>
+    </header>
+
+    <div class="grid">
+      <label>
+        Weatherstack Access Key
+        <input [(ngModel)]="accessKey" type="text" placeholder="Enter API key" />
+      </label>
+      <label>
+        Location Query
+        <input [(ngModel)]="locationQuery" type="text" placeholder="City / Lat,Lng / IP" />
+      </label>
+      <label>
+        Endpoint
+        <select [(ngModel)]="endpoint">
+          <option value="current">Current Weather</option>
+          <option value="forecast">Forecast</option>
+          <option value="historical">Historical</option>
+          <option value="timeseries">Historical Time-Series</option>
+        </select>
+      </label>
+      <label>
+        Units
+        <select [(ngModel)]="units">
+          <option value="m">Metric</option>
+          <option value="f">Fahrenheit</option>
+          <option value="s">Scientific</option>
+        </select>
+      </label>
+      <label>
+        Language
+        <input [(ngModel)]="language" type="text" placeholder="en" />
+      </label>
+
+      @if (endpoint === 'forecast') {
+        <label>
+          Forecast Days
+          <input [(ngModel)]="forecastDays" type="number" min="1" max="14" />
+        </label>
+      }
+
+      @if (endpoint === 'historical') {
+        <label>
+          Historical Date
+          <input [(ngModel)]="historicalDate" type="date" />
+        </label>
+      }
+
+      @if (endpoint === 'timeseries') {
+        <label>
+          Start Date
+          <input [(ngModel)]="historicalStartDate" type="date" />
+        </label>
+        <label>
+          End Date
+          <input [(ngModel)]="historicalEndDate" type="date" />
+        </label>
+      }
+    </div>
+
+    <div class="actions">
+      <button (click)="fetchWeather()" [disabled]="loading">{{ loading ? 'Loading...' : 'Get Weather' }}</button>
+    </div>
+
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+
+    @if (weatherResponse) {
+      <section class="response-card">
+        <h2>Weather API Response</h2>
+        @if (weatherResponse.location) {
+          <p>
+            <strong>{{ weatherResponse.location.name }}, {{ weatherResponse.location.country }}</strong>
+            @if (weatherResponse.current?.temperature !== undefined) {
+              — {{ weatherResponse.current.temperature }}°
+            }
+          </p>
+        }
+        <pre>{{ weatherResponse | json }}</pre>
+      </section>
+    }
+
+    <section class="response-card">
+      <h2>Requester IP / Location Insight</h2>
+      <label>
+        Optional ipstack access key
+        <input [(ngModel)]="ipstackAccessKey" type="text" placeholder="Uses Weatherstack fetch:ip fallback if empty" />
+      </label>
+      <div class="actions">
+        <button (click)="fetchRequesterLocation()" [disabled]="requesterLoading">
+          {{ requesterLoading ? 'Loading...' : 'Get Requester Details' }}
+        </button>
+      </div>
+      @if (requesterError) {
+        <p class="error">{{ requesterError }}</p>
+      }
+      @if (requesterInfo) {
+        <pre>{{ requesterInfo | json }}</pre>
+      }
+    </section>
+  </section>
+</main>
